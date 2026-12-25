@@ -214,17 +214,18 @@ def main():
         f"[v{i}]" for i in range(len(scene_paths))
     )
 
-    subtitle_filter = (
-        f"subtitles=filename=output/{subtitle.name}:"
-        "fontsdir=/usr/share/fonts/truetype/noto:"
-        "force_style='FontName=Noto Sans Telugu,"
-        "FontSize=42,Alignment=2,MarginV=280,"
-        "Outline=3,Shadow=1,BorderStyle=1,"
-        "PrimaryColour=&H00FFFFFF,"
-        "OutlineColour=&H00000000'"
-    )
+subtitle_filter = (
+    "subtitles=output/2026-12-25_captions.srt:"
+    "fontsdir=/usr/share/fonts/truetype/noto:"
+    "force_style='FontName=Noto Sans Telugu,"
+    "FontSize=24,"
+    "Alignment=2,"
+    "MarginV=220,"
+    "Outline=2,"
+    "Shadow=1'"
+)
 
-    filters.append(
+    filters. append(
         inputs
         + f"concat=n={len(scene_paths)}:v=1:a=0,"
         + f"fps={FPS},{subtitle_filter}[vout]"
