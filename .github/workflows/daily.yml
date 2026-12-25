@@ -29,7 +29,7 @@ jobs:
         run: python scripts/generate_content.py
 
       - name: Save generated content
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: telugu-daily-content
           path: output/
