@@ -27,20 +27,23 @@ jobs:
       - name: Generate Telugu content
         run: python scripts/generate_content.py
 
+
       - name: Install FFmpeg and Telugu fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
+          sudo apt-get install -y ffmpeg fontconfig fonts-noto-core fonts-noto-extra
           fc-cache -f
+
       - name: Verify Telugu font
         run: |
-          fc-list:lang=te family
+          fc-list :lang=te family
           fc-match "Noto Sans Telugu"
 
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install edge-tts pillow
+
 
       - name: Generate Telugu video
         run: python scripts/generate_video.py
