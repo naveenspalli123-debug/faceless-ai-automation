@@ -22,5 +22,16 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run automation
+      - name: Run health check
         run: python scripts/health_check.py
+
+      - name: Generate Telugu content
+        run: python scripts/generate_content.py
+
+      - name: Save generated content
+        uses: actions/upload-artifact@v4
+        with:
+          name: telugu-daily-content
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
