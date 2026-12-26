@@ -1,4 +1,3 @@
-
 import asyncio
 import json
 import math
@@ -23,8 +22,10 @@ PALETTES = [
     ((25, 20, 55), (75, 55, 145)),
 ]
 
+
 def run(cmd):
     subprocess.run(cmd, check=True)
+
 
 def get_duration(path):
     result = subprocess.check_output([
@@ -34,6 +35,7 @@ def get_duration(path):
         str(path)
     ])
     return float(result.decode().strip())
+
 
 def split_scenes(script):
     sentences = [
@@ -51,6 +53,7 @@ def split_scenes(script):
 
     return sentences[:5]
 
+
 def create_background(index, total, path):
     top, bottom = PALETTES[index % len(PALETTES)]
 
@@ -60,7 +63,7 @@ def create_background(index, total, path):
     for y in range(H):
         t = y / H
         color = tuple(
-            int(top[c] * (1-t) + bottom[c] * t)
+            int(top[c] * (1 - t) + bottom[c] * t)
             for c in range(3)
         )
         draw.line((0, y, W, y), fill=color)
@@ -92,12 +95,13 @@ def create_background(index, total, path):
 
     draw.text(
         (75, 1740),
-        f"SCENE {index+1}/{total}",
+        f"SCENE {index + 1}/{total}",
         font=font,
         fill=(225, 225, 245)
     )
 
     img.save(path)
+
 
 async def generate_voice(script, path):
     communicate = edge_tts.Communicate(
@@ -108,10 +112,12 @@ async def generate_voice(script, path):
     )
     await communicate.save(str(path))
 
+
 def make_subtitles(script, duration, path):
     words = script.split()
+
     chunks = [
-        " ".join(words[i:i+5])
+        " ".join(words[i:i + 5])
         for i in range(0, len(words), 5)
     ]
 
@@ -137,14 +143,17 @@ def make_subtitles(script, duration, path):
             chunk,
             ""
         ])
+
         current = end
 
     path.write_text("\n".join(lines), encoding="utf-8")
+
 
 def main():
     OUTPUT.mkdir(exist_ok=True)
 
     files = sorted(OUTPUT.glob("*.json"))
+
     if not files:
         raise FileNotFoundError("Content JSON not found")
 
@@ -181,13 +190,14 @@ def main():
     scene_paths = []
 
     for i in range(len(scenes)):
-        path = OUTPUT / f"scene_{i+1:02}.png"
+        path = OUTPUT / f"scene_{i + 1:02}.png"
         create_background(i, len(scenes), path)
         scene_paths.append(path)
 
     print("4. Rendering video")
 
     command = ["ffmpeg", "-y"]
+
     for path in scene_paths:
         command += [
             "-loop", "1",
@@ -214,18 +224,19 @@ def main():
         f"[v{i}]" for i in range(len(scene_paths))
     )
 
-subtitle_filter = (
-    "subtitles=output/2026-12-25_captions.srt:"
-    "fontsdir=/usr/share/fonts/truetype/noto:"
-    "force_style='FontName=Noto Sans Telugu,"
-    "FontSize=24,"
-    "Alignment=2,"
-    "MarginV=220,"
-    "Outline=2,"
-    "Shadow=1'"
-)
+    # Dynamic subtitle file path
+    subtitle_filter = (
+        f"subtitles={subtitle.as_posix()}:"
+        "fontsdir=/usr/share/fonts/truetype/noto:"
+        "force_style='FontName=Noto Sans Telugu,"
+        "FontSize=24,"
+        "Alignment=2,"
+        "MarginV=220,"
+        "Outline=2,"
+        "Shadow=1'"
+    )
 
-    filters. append(
+    filters.append(
         inputs
         + f"concat=n={len(scene_paths)}:v=1:a=0,"
         + f"fps={FPS},{subtitle_filter}[vout]"
@@ -260,6 +271,7 @@ subtitle_filter = (
     print("VIDEO GENERATED SUCCESSFULLY")
     print("Duration:", final_duration)
     print("Video:", video)
+
 
 if __name__ == "__main__":
     main()
